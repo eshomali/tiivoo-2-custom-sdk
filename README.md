@@ -2,6 +2,11 @@
 
 Build 128 × 128 apps on your computer and display them on a Divoom Tiivoo-2. This independent, community-built project uses temporary frames over Bluetooth LE. The speaker keeps its factory firmware. No jailbreak, developer mode, root access or firmware installation is involved.
 
+![Tiivoo Studio preview with editable Resources, Music, Radio and Settings tiles](docs/studio.png)
+
+- [Windows Studio setup, controls and privacy](docs/STUDIO.md)
+- [Optional Pico controller and original-switch feasibility](adapter/README.md)
+
 ## Try the SDK
 
 Use Python 3.11 or newer. Run from the repository in PowerShell.

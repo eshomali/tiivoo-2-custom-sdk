@@ -1,0 +1,68 @@
+# Tiivoo Studio for Windows
+
+Studio renders an editable 128 × 128 launcher on the computer. It can run minimized. The factory launcher stays on the speaker. The PC must remain awake and connected for updates.
+
+## Build from source
+
+Use Windows 11 x64, Python 3.13 x64 and Visual Studio Build Tools with Desktop development with C++. Run in PowerShell from the root of the extracted repository.
+
+~~~powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: --require-hashes -r requirements-studio.txt
+.\tools\build-ui.ps1
+.\.venv\Scripts\python.exe run_studio.py --home
+~~~
+
+The C build creates `.work\ui-build\tiivoo_ui.dll`. Run the application from its project root. Rebuild the DLL after editing the C source or header. The SDK module is available directly in this checkout.
+
+## First connection
+
+1. Start with **Preview**. Try the editor without the speaker. Click a tile, or use the arrows, Enter and Esc. Right-clicking the preview returns Home.
+2. Turn on Bluetooth on the PC. Use Bluetooth or USB **audio** on the speaker. Display traffic still travels over Bluetooth LE in USB audio mode. Disconnect competing phone apps and close any other display writers.
+3. Return the Tiivoo to an ordinary clock face. Click **Show on Tiivoo**. A recent device status is labeled **Live on speaker**. Stock menus can obscure an acknowledged image. If several Tiivoo-2s are nearby, use the exact address from the SDK scan with `--address`.
+4. Use **Release screen** before returning to factory controls. The last image can remain on the panel until a stock screen replaces it. An in-flight transfer may finish after release. Closing the application ends updates.
+
+## Customize the four tiles
+
+- **Resources** shows CPU, RAM and the busiest GPU engine. Windows counters are sampled about five times per second. Bluetooth speed affects the delivered frame rate. A dash means no fresh sample. Click or press an arrow to change views.
+- **Music** displays the reported source and volume. Click again to release the display for factory playback.
+- **Radio** is a handoff to the factory controls. Studio does not tune FM or change the audio source. FM, card, line-in and unknown modes pause the display.
+- **Settings** controls theme, menu style and resource layout. Use the desktop editor for per-color customization, ordering, hiding, renaming and startup selection. Names allow 1–9 ASCII letters, numbers, spaces or . + / -. Keep one tile visible.
+- The optional **Volume knob** navigation infers turns from actual volume changes. Turn once to exit to Home, turn to select, pause for two seconds to open. This changes real volume. Other volume changes can also trigger it. It is disabled by default.
+- **Original joystick and Back** require an independently tested adapter. Standard USB media reports and observed Bluetooth notifications did not provide raw buttons. Read the [adapter constraints](../adapter/README.md) first. In adapter mode both audio tiles return Home on click to preserve streaming.
+
+## Options
+
+Append these to the launch command. For example, launch `run_studio.py --agents --connect --minimized` using the Python executable above.
+
+| Option | Behavior |
+| --- | --- |
+| `--home` | Open the grid or list instead of the saved app |
+| `--connect` | Request temporary live output on launch, retry after disconnect |
+| `--address ADDRESS` | Require an exact discovered device |
+| `--minimized` | Keep the app on the taskbar |
+| `--agents` | Opt in to local Codex and Claude readers for this run |
+| `--adapter` | Enable the separate Pico controller and ignore knob navigation |
+| `--tile PATH.png` | Replace the Radio slot with a local live PNG tile, using separate preferences |
+| `--snapshot` | Capture an offline preview then exit, disabling Bluetooth, AI and adapter access |
+| `--verify` | Record aggregate transport counts, page and source for up to ten minutes |
+
+## AI monitoring and privacy
+
+The default launch reads local PC counters. It doesn't start the account readers. To opt in, close Studio, restart with **--agents**, then select **PC + agents** or **Agents only**. The optional readers use installations and sessions on your own PC. They can make requests through the installed providers. No API key is required by Studio. Keep this disabled on shared machines or in untrusted workspaces.
+
+- Codex usage comes from the installed Codex app-server rate limits response. Activity uses the local thread index in read-only mode and recent session event files. Those files may contain private messages. Studio processes event types and life-cycle markers locally to derive status.
+- Claude looks for the bundled Claude Desktop CLI, local session metadata and available desktop usage history. It can run an agent listing and a separate restricted **/usage** process in a recently used local Claude workspace. No prompts are submitted to a chat. Missing authentication, confirmation prompts, locale differences, changed schemas or unavailable CLIs can leave readings blank.
+- Percentages show **remaining** five-hour and weekly limits. The readers reject stale windows. A waiting state is inferred from events and can lag the official UI. A recent completion remains visible briefly. Activity is aggregated, so a waiting agent can take precedence over a working agent.
+- Display frames expose the information visible in the preview to the selected speaker. No session file or token is sent to it. Studio has no developer analytics. Never attach session logs, access tokens, account identifiers or device addresses to a public issue.
+
+Settings live in `%LOCALAPPDATA%\TiivooStudio\studio.json` or `custom.json`. Optional snapshots and verification logs use the `.work` subdirectory there. Reset restores local layout defaults. To uninstall, close Studio and remove its extracted directory. The preferences directory may be retained or removed separately.
+
+## Validate changes
+
+~~~powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m unittest discover -s studio_tests
+~~~
+
+The second suite requires the built C renderer. Both suites use synthetic transport and account inputs. A passing test suite is independent of physical display, radio, Pico and switch operation.
