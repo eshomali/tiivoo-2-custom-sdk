@@ -1,6 +1,34 @@
 # Tiivoo-2 front controls · wiring evidence
 
-**No verified speaker pinout yet.** Keep the speaker closed. The [Pico bench map](README.md#bench-test-without-opening-the-speaker) describes a separate test circuit. None of its pin numbers identify contacts inside a Tiivoo-2.
+**The joystick, Back and power/volume control share one printed circuit board.** The [internal photos, page 2](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf#page=2) show both sides. They do not establish a speaker pinout. Keep the speaker closed. The [Pico bench map](README.md#bench-test-without-opening-the-speaker) describes a separate test circuit.
+
+## What the teardown shows
+
+Shenzhen Anbotek project 18220WC400927, Appendix III. Page numbers refer to the [seven-page PDF](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf). The observations apply to this photographed sample. Other production revisions could differ.
+
+| Photograph | Visible evidence | Interpretation |
+| --- | --- | --- |
+| [Page 1](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf#page=1) | Two flex tails below the screen. The detached screen has a narrow orange tail. The separate pink part holds the control caps. | Removing the caps would leave the actual switches on the green board. |
+| [Page 2, upper](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf#page=2) | One PCB with a metal knob shaft on the left, a small black tactile switch in the middle, and a tall black stick on the right. Two flat-flex sockets sit along the top edge. | The middle switch corresponds to Back. The narrow socket above the knob lines up with the display tail. |
+| Page 2, lower | Rotate the view 180° to read the **Key** board marking, `REV1-1` and `DATE 20240410`. The joystick footprint has two columns of three solder positions and two elongated slots. | A five-way switch with a common terminal is plausible. The positions alone cannot tell us the common, direction order, center or return voltage. |
+| [Page 4](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf#page=4) and [page 5](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf#page=5) | The **Main** PCB has a wide flat-flex socket, separate wire connectors, USB-C and a card slot. The lower photo on page 5 shows `REV1-1` and `DATE 20240410` upside down. | The wide socket is a candidate for the link to Key. The photographs don't show a continuous view of both ends mated. |
+| [Page 6, upper](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf#page=6) | Pads with P labels and traces beside the controller on Main. | The picture does not assign these labels to functions. Matching numbers across boards do not prove continuity. |
+
+### Probable cable route
+
+```text
+              LCD panel
+                 :
+          narrow orange flex
+                 :
+      +----------?--------------------+       +-------------+
+      | Key       wider socket ?......?.......? Main        |
+      |                               |       |             |
+      | knob     Back       joystick  |       | USB-C, card |
+      +-------------------------------+       +-------------+
+```
+
+The dotted routes are inferences from the physical layout. No separate joystick or Back harness is visible. Treat the wide ribbon as potentially carrying screen signals, illumination, knob and power control as well as button inputs. **Do not replace this ribbon with a Pico connection.**
 
 ## What the controls do
 
@@ -18,12 +46,12 @@ The adapter needs six logical actions. The diagram gives no contact count, switc
 
 Use **A8I-TIIVOO-2**. At the [FCC equipment search](https://www.fcc.gov/oet/ea/fccid), enter grantee `A8I` and product `-TIIVOO-2`. Choose the original May 29, 2024 application by Shenzhen Divoom Technology and look for **Internal photos**. Exclude the earlier Tivoo, Tivoo Max and Ditoo.
 
-- [Exhibit 7354672](https://fccid.io/A8ITIIVOO2/Internal-Photos/Internal-photos-7354672) is listed as public. Its catalog record describes seven PDF pages and 4,085,598 bytes. The listing alone gives no evidence about traces.
-- [Divoom's confidentiality request, exhibit 7354684](https://fcc.report/FCC-ID/A8I-TIIVOO-2/7354684.pdf#page=1) covers the schematic, block diagram and operational description. The [application index](https://fccid.io/A8I-TIIVOO-2) lists only metadata for these documents.
-- The catalog reports SHA-256 `87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912` for the photo PDF. Compare with `Get-FileHash .\7354672.pdf -Algorithm SHA256` in PowerShell to identify an exact copy. A print-to-PDF export can have a different hash.
+- [Exhibit 7354672](https://fccid.io/A8ITIIVOO2/Internal-Photos/Internal-photos-7354672) lists the internal photos as public. The reviewed file has seven pages and 4,085,597 bytes, one byte less than the index. Its SHA-256 matches the index exactly.
+- [Divoom's confidentiality request, exhibit 7354684](https://fccid.io/m/a1c9daa2fb35c85c8297de3ca7ffed9c27340b5a1d8b708ec5267e52ea7c6871.pdf#page=1) covers the schematic, block diagram and operational description. The [application index](https://fccid.io/A8I-TIIVOO-2) lists only metadata for these documents.
+- The verified photo PDF has SHA-256 `87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912`. Compare with `Get-FileHash .\7354672.pdf -Algorithm SHA256` in PowerShell if saved under this name. A print-to-PDF export can have a different hash.
 
 ## What would settle the wiring
 
-For an existing teardown, service drawing or repair donor, record the PCB revision, the side facing the display and both ends of every candidate cable. Match the center button and the five-way control to the front view before assigning labels. A bottom view can mirror left and right.
+The highest-value next source would be a Key-to-Main cable drawing for `REV1-1` dated `20240410`. A second option is a matching spare Key board and its flex from a repair donor. Keep the speaker in daily use intact. Document the side facing the display and both ends of the cable. A bottom view can mirror left and right.
 
 A usable pin map requires the contact pair for each direction, center and Back, plus evidence that all six can be isolated without taking power, audio or the display with them. A drawing for the same revision or a qualified technician's [isolated measurements](README.md#technician-inspection-before-any-connection) can settle that question. Until then, leave every speaker pin unassigned.

@@ -4,13 +4,13 @@
 
 [Technician worksheet](Tiivoo-2-switch-check.pdf) · [Windows preview](../docs/studio.png) · [Pico files](pico/) · [Windows reader](../tiivoo2/controls.py) · [Offline tests](../studio_tests/test_direct.py)
 
-## The first decision costs nothing
+## What the internal photos change
 
-Start with the [wiring evidence and FCC references](WIRING.md). The Back switch also changes audio sources on a double-click, and the knob handles power. Check for a matching control-board drawing before planning a cable. **Hold off on ordering connectors or an adapter.**
+The [photos of both boards](WIRING.md) show a shared front PCB. The display flex appears to connect to it, and the knob handles power. **Leave the factory ribbon in place.** A simple swap of the whole assembly could disable the screen and power control. No separate plug for just the joystick and Back appears in the photos. Hold off on ordering parts.
 
 Suggested message to Divoom, unsent
 
-> I use a Tiivoo-2 with a Windows dashboard. Does its firmware have a way to forward four joystick directions, center click and Back to a PC while suppressing the built-in navigation? If there is no such mode, can you confirm whether these six switches sit on a removable board with passive contacts? A board revision, connector drawing, photos of both sides or a service part number would help. I want to leave the display, volume knob, Bluetooth and FM electronics intact.
+> Does the Tiivoo-2 have a mode to send joystick and Back events to Windows while suppressing its stock menus? For the Key and Main boards marked REV1-1, DATE 20240410 in FCC exhibit 7354672, can you share the connector drawing, cable contact orientation and signal names? In particular, are the five joystick actions and Back independent contacts, a resistor ladder or a scanned matrix? Which lines must stay connected for the display, knob, power and source selection? A spare Key board part number would also help.
 
 ## How it would work
 
@@ -25,10 +25,10 @@ Studio position, if the contacts can be isolated
 
 Factory position
 
-  Original joystick + Back --> original factory connector --> Tiivoo-2
+  Original joystick + Back --> Key board --> factory link --> Tiivoo-2
 ```
 
-A single plug must route the switches to exactly **one** destination. Both the signals and their returns must be separated from the original circuits in the Studio position. A parallel tap leaves the speaker free to handle the same press and bring up a stock menu over the live frame. This SDK keeps the temporary display stream independent of the speaker’s built-in tools.
+An intermediate connector board would have to keep all unrelated signals connected and route the isolated switches to exactly **one** destination. Both the signals and their returns must be separated from the original circuits in the Studio position. A parallel tap leaves the speaker free to handle the same press and bring up a stock menu over the live frame. If the contacts share a return with the display or knob on Key, this passive design fails that requirement. No intermediate board has been validated.
 
 In Studio mode the PC must be awake, connected and running the adapter build. The adapter handles the switches. The speaker still handles audio. There is no program installed on the speaker. The volume knob stays on its original path. The PC sends the latest screen over Bluetooth LE when the reported source is Bluetooth or USB audio. FM, card playback and unknown sources pause custom display traffic.
 
@@ -41,7 +41,7 @@ Divoom treats the internal electronics and battery as [service items](https://di
 1. Have the technician isolate all power including USB and the internal battery, confirm the absence of voltage, and isolate the passive panel before checking resistance. Stop if this cannot be done safely. See [Fluke's continuity precautions, page 15](https://media.fluke.com/c76bf351-08cb-414e-90f8-b10800c17061_original%20file.pdf#page=21).
 2. Document both faces of the switch board, board revision, cable, connector pitch, pin count, orientation and pin 1. Identify any lines shared with other functions. A photo alone cannot establish the wiring.
 3. For each of the six actions, identify the pair that changes from open at rest to closed while pressed. Confirm the other contacts remain open and there is no electrical path through electronics, another button, the knob, shell or speaker ground. A common return solely among the disconnected switches is acceptable.
-4. Confirm the stock board can tolerate the absent switch assembly, and that the knob, power and display can stay on their own connections. Require a keyed, insulated mating cable, strain relief and a safe exit path without drilling or pinching. Leave any unused stock contacts protected. Only a qualified technician should evaluate an installed assembly.
+4. Confirm the stock board can tolerate the missing switch inputs while the knob, power and display stay connected. Require a keyed, insulated mating cable, strain relief and a safe exit path without drilling or pinching. Leave any unused stock contacts protected. Only a qualified technician should evaluate an installed assembly.
 
 | Finding | Decision |
 | --- | --- |
