@@ -23,6 +23,7 @@ from studio.studio_ui import MUSIC, RESOURCES, SETTINGS, Preferences
 from tiivoo2 import Status
 from tiivoo2 import controls as dc
 from tiivoo2.codec import SOURCES
+from tiivoo2.key_board import contact_mask
 
 PICO = HOME / "adapter" / "pico"
 
@@ -32,6 +33,37 @@ def report(seq, mask):
 
 
 class AdapterFirmware(unittest.TestCase):
+    def test_switch_trace_to_adapter_events(self):
+        events = []
+        reader, decoder = presses.Presses(), dc.Decoder()
+        up = ("inner_top", "outer_bottom")
+        back = ("b_right", "b_left")
+        # Held at boot, chord, missing sample and unrecognized pair must
+        # each require a known stable release before another press.
+        trace = [
+            [up],
+            [],
+            [up, back],
+            [back],
+            [],
+            None,
+            [up],
+            [],
+            [("b_left", "inner_top")],
+            [up],
+            [],
+            [up],
+            [up],
+            [],
+            [back],
+        ]
+        for index, snapshot in enumerate(trace):
+            for dt in (0, 19, 20, 30):
+                packet = reader.sample(contact_mask(snapshot), 40 * index + dt)
+                if packet:
+                    events.append((index, decoder.decode(b"\x07" + packet)))
+        self.assertEqual(events, [(11, "up"), (14, "back")])
+
     def test_hid_descriptor(self):
         hid = Obj(Device=Mock(side_effect=Obj), enable=Mock())
         supervisor = Mock()

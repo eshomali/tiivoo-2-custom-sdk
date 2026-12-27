@@ -28,6 +28,22 @@ The common candidate for all five joystick events is **outer bottom**. Common me
 
 No photo shows whether Back shares the joystick common, which terminals reach a ribbon directly or whether the electronics combine presses onto a single signal. A correct switch-level prediction would still leave those questions open.
 
+## Run the proposed map in software
+
+[`tiivoo2.key_board`](../tiivoo2/key_board.py) implements this table without accessing the speaker. A sample is a **complete list of closed pairs**, in either order within a pair. The positions are names on the switch body. They have no numerical relationship to USB reports, GPIOs or ribbon pins.
+
+```python
+from tiivoo2.key_board import BUTTONS, INVALID, contact_mask
+
+mask = contact_mask([("inner_top", "outer_bottom")])
+assert BUTTONS[mask] == "up"
+assert contact_mask([("b_right", "b_left")]) == 32
+assert contact_mask([]) == 0
+assert contact_mask(None) == INVALID
+```
+
+For a recorded trace, pass **every** mask to [`Presses.sample(mask, milliseconds)`](pico/presses.py) from the source checkout, including releases and invalid samples. An empty list is a known release. Unknown pairs, missing data and chords return `INVALID` (255) so a held control cannot fire after an ambiguous sample. A new press needs a stable release first. This is a model of the six proposed switches. A real reader would still need an independent source of contact data.
+
 ## Why this arrangement is plausible
 
 The distinctive clue is the **unequal spacing**. The switch in the [Leye LY-A07-12 drawing, page 4](https://hystypec.com/uploads/soft/220625/FS-1506D.pdf#page=4) and the [HOF MT-1506DN-01 drawing](https://www.hofswitch.com/uploads/soft/220512/1-220512141548.pdf) has terminal columns 10.5 mm apart. Each has a 2.8 mm gap followed by a 3.7 mm gap. Both drawings give the same contact table. A [second LY-A07-12 drawing, page 4](https://aitendo3.sakura.ne.jp/aitendo_data/product_img/parts/swith/multi_function/10X10X10.pdf#page=4) shows a 10.2 mm variant with the same gap pattern and switch logic. None names Divoom as a customer. The exact installed part and its shaft are unidentified.

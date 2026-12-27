@@ -6,10 +6,11 @@ from time import monotonic
 
 import hid
 
+from .key_board import BUTTONS
+
 # CircuitPython's Raspberry Pi Pico build. Do not claim other Pico interfaces.
 PICO_VID, PICO_PID = 0x239A, 0x80F4
 PAGE, USAGE = 0xFF31, 0x74
-BUTTONS = {1: "left", 2: "right", 4: "up", 8: "down", 16: "select", 32: "back"}
 
 
 def matching_paths():
