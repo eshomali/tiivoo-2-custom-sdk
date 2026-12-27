@@ -13,6 +13,7 @@ Build 128 × 128 apps on your computer and display them on a Divoom Tiivoo-2. Th
 | Use Studio on Windows | Extract the full Windows ZIP into a writable folder, launch **Tiivoo Studio.exe**, and wait for the one-time dependency download. Click **Show on Tiivoo** when ready. [Studio guide](docs/STUDIO.md) |
 | Create a tile | Try the [focus timer](examples/focus.py) or feed Studio a live PNG from any language. [Developer guide and API](docs/DEVELOPERS.md) |
 | Build a standalone desktop app | Install the SDK below and try a local preview first. The Python wheel is also available on [GitHub Releases](https://github.com/eshomali/tiivoo-2-custom-sdk/releases/latest). |
+| Try the six proposed switch pairs | Start [Switch lab](docs/STUDIO.md#switch-lab) with `--switch-lab`. Simulate the joystick and Back in Studio or check USB media reports separately. The speaker can stay closed. |
 | Investigate physical navigation | See the [teardown](adapter/WIRING.md), [illustrated switch map](adapter/CONTACTS.md), [adapter limits](adapter/README.md) and [technician worksheet](adapter/Tiivoo-2-switch-check.pdf). The controls share a board. The pinout remains unverified. |
 
 **What works without extra hardware** — desktop navigation, temporary custom display frames, the PC monitor, an optional Codex and Claude dashboard, volume-based navigation and a live custom tile. The public build starts offline with agent monitoring disabled. It never needs the factory Scoreboard.

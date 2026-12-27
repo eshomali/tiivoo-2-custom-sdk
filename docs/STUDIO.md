@@ -15,6 +15,7 @@ Optional commands from PowerShell inside the extracted folder
 & '.\Tiivoo Studio.exe' --home
 & '.\Tiivoo Studio.exe' --agents --connect
 & '.\Tiivoo Studio.exe' --adapter --home
+& '.\Tiivoo Studio.exe' --switch-lab
 ~~~
 
 Choose one command per launch. Close the current instance before starting another. To run the SDK tools inside the ZIP after first launch, use **.runtime\\env\\Scripts\\python.exe** instead of the **.venv** interpreter in the source instructions.
@@ -31,6 +32,18 @@ py -3.13 -m venv .venv
 ~~~
 
 The C build creates `.work\ui-build\tiivoo_ui.dll`. Run the application from its project root. Rebuild the DLL after editing the C source or header. The SDK module is available directly in this checkout.
+
+## Switch lab
+
+Use **`--switch-lab`** in Studio 0.2.0 or newer to try the [candidate contact pairs](../adapter/CONTACTS.md) without opening a speaker. From a built source checkout run `.\.venv\Scripts\python.exe run_studio.py --switch-lab`. The lab opens on Home, uses temporary settings and leaves your normal Studio preferences alone. It is separate from `--adapter`.
+
+![Switch lab showing a simulated Right press and Music selected in the native launcher](switch-lab.png)
+
+1. Click a labeled switch, or use the arrow keys, Enter and Esc. The positions refer to the terminal layout seen from the front. Each press simulates a closure and release through the same debounce and report decoder as the Pico. The highlighted contact and hex line show **simulation**. No USB messages are sent.
+2. Press **Click** on Resources. The PC counters continue updating. **Back** returns to Home. In this mode, both audio tiles also return Home on a second click. **Show on Tiivoo** is optional. Only use it if no other program is sending frames. A stock menu can still cover the image.
+3. To check a sealed speaker with USB data connected, choose **Listen for 30 s**. The lower area counts actual reports from one matching USB Consumer Control interface and shows the last nonzero pair of bytes. Leave the knob alone while checking the joystick and Back. Use **Stop listening** to finish early. The listener makes no changes to audio, stores no recording and stops on close.
+
+The tested Windows collection is interface 4, usage page `0C`, usage `01`, VID/PID `4C4A:4E55`. These identifiers can be shared by other products. Check which USB audio devices are attached. The listener declines multiple matches. Both press and release reports can count. A media report is **not** evidence of a particular switch. Zero reports only describes that interface and time window. The monitor never maps a media key to navigation. An original button still needs a separate, verified event source.
 
 ## First connection
 

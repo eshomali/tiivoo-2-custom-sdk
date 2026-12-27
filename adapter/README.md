@@ -4,6 +4,8 @@
 
 [Technician worksheet](Tiivoo-2-switch-check.pdf) · [Windows preview](../docs/studio.png) · [Pico files](pico/) · [Windows reader](../tiivoo2/controls.py) · [Offline tests](../studio_tests/test_direct.py)
 
+The [Studio switch lab](../docs/STUDIO.md#switch-lab) runs the proposed terminal map through the debouncer, adapter decoder and live launcher. It can also observe USB audio media reports separately. Both checks work with the speaker closed.
+
 ## What the internal photos change
 
 The [photos of both boards](WIRING.md) show a shared front PCB. The display flex appears to connect to it, and the knob handles power. **Leave the factory ribbon in place.** A simple swap of the whole assembly could disable the screen and power control. No separate plug for just the joystick and Back appears in the photos. Hold off on ordering parts.

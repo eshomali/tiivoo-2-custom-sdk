@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 from tiivoo2.codec import SOURCES
+from tiivoo2.key_board import BUTTONS
 
 from .counters import Sampler
 from .plan_limits import HOME, ROOT, Limits, LocalOnly
@@ -111,6 +112,7 @@ DIRECT_KEYS = {
     "select": SELECT,
     "back": BACK,
 }
+SWITCH_MASKS = {DIRECT_KEYS[name]: mask for mask, name in BUTTONS.items()}
 
 
 def tag(t, style=""):
@@ -200,24 +202,30 @@ class Studio(QWidget):
         address=None,
         tile=None,
         adapter=None,
+        switch_lab=False,
     ):
         super().__init__()
+        self.lab = None
+        if switch_lab:
+            from .switch_lab import SwitchLab
+
+            self.lab = SwitchLab(self.adapter_input)
         self.path = prefs_path
         self.bad_prefs = False
         try:
-            self.prefs = Preferences.load(self.path)
+            self.prefs = Preferences() if self.lab else Preferences.load(self.path)
         except (TypeError, ValueError, OSError):
             self.prefs = Preferences()
             self.bad_prefs = True
         self.tile = tile
-        if not self.path.exists():
+        if self.lab or not self.path.exists():
             if agents:
                 self.prefs.view = 0
             if self.tile:
                 self.prefs.names[RADIO] = "Custom"
                 self.prefs.startup = RADIO
         self.ui = Launcher(self.prefs)
-        if home:
+        if home or self.lab:
             self.ui.key(MENU)
         self.address = address
         self.agents = agents
@@ -227,6 +235,7 @@ class Studio(QWidget):
         self.knob_armed = 0
         self.last_turn = 0
         self.adapter = adapter
+        self.direct = bool(adapter or self.lab)
         self.status = "Preview"
         self.source = None
         self.volume = None
@@ -242,6 +251,8 @@ class Studio(QWidget):
         self.own_inputs = inputs is None
         self.last = None
         self.setWindowTitle("Tiivoo Studio Adapter" if adapter else "Tiivoo Studio")
+        if self.lab:
+            self.setWindowTitle("Tiivoo Studio · Switch lab")
         self.setStyleSheet(STYLE)
         self.build()
         self.refresh()
@@ -323,8 +334,26 @@ class Studio(QWidget):
         self.toggle_btn.setMinimumHeight(35)
         foot.addWidget(self.toggle_btn)
         b.addLayout(foot)
-        right = QWidget()
-        outer.addWidget(right, 1)
+        if self.lab:
+            outer.addWidget(self.lab, 1)
+            r = self.lab.layout()
+        else:
+            right = QWidget()
+            outer.addWidget(right, 1)
+            r = self.build_editor(right)
+        self.setMinimumWidth(878)
+        self.resize(910, 672)
+        # Keep every control reachable on a laptop at high Windows scaling.
+        if self.screen().availableGeometry().height() < 716:
+            self.display.setFixedSize(256, 256)
+            self.left.setFixedWidth(406)
+            b.setContentsMargins(20, 16, 20, 14)
+            r.setContentsMargins(22, 14, 22, 14)
+            r.setSpacing(6)
+            self.setMinimumWidth(812)
+            self.resize(850, 588)
+
+    def build_editor(self, right):
         r = QVBoxLayout(right)
         r.setContentsMargins(28, 24, 28, 21)
         r.setSpacing(10)
@@ -427,19 +456,11 @@ class Studio(QWidget):
         r.addWidget(self.note)
         self.saving = tag("", "sub")
         r.addWidget(self.saving)
-        self.setMinimumWidth(878)
-        self.resize(910, 672)
-        # Keep every control reachable on a laptop at high Windows scaling.
-        if self.screen().availableGeometry().height() < 716:
-            self.display.setFixedSize(256, 256)
-            self.left.setFixedWidth(406)
-            b.setContentsMargins(20, 16, 20, 14)
-            r.setContentsMargins(22, 14, 22, 14)
-            r.setSpacing(6)
-            self.setMinimumWidth(812)
-            self.resize(850, 588)
+        return r
 
     def refresh(self):
+        if self.lab:
+            return
         p = self.prefs
         self.editing = True
         for app, (check, edit, up, down) in zip(p.order, self.rows):
@@ -497,7 +518,7 @@ class Studio(QWidget):
 
     def persist(self):
         self.refresh()
-        if not self.bad_prefs:
+        if not self.lab and not self.bad_prefs:
             try:
                 self.prefs.save(self.path)
             except OSError:
@@ -651,7 +672,9 @@ class Studio(QWidget):
                 Qt.Key_Enter: SELECT,
             }.get(event.key())
             if k:
-                if not event.isAutoRepeat() or k in (PREV, NEXT, UP, DOWN):
+                if not event.isAutoRepeat() or (
+                    not self.lab and k in (PREV, NEXT, UP, DOWN)
+                ):
                     self.key(k)
                 return True
         return False
@@ -684,10 +707,13 @@ class Studio(QWidget):
             self.key(SELECT)
 
     def key(self, event, *, direct=False):
+        if self.lab and not direct and event in SWITCH_MASKS:
+            self.lab.simulate(SWITCH_MASKS[event])
+            return
         self.knob_due = 0
         # Redirected switches cannot navigate the factory menus. Keep streaming.
         if (
-            (self.adapter or (self.tile and self.ui.app == RADIO))
+            (self.direct or (self.tile and self.ui.app == RADIO))
             and self.ui.state.opened
             and self.ui.app in (MUSIC, RADIO)
             and event == SELECT
@@ -704,7 +730,7 @@ class Studio(QWidget):
             self.display.setFocus()
 
     def adapter_input(self, action):
-        if not self.adapter or action not in DIRECT_KEYS:
+        if not self.direct or action not in DIRECT_KEYS:
             return
         if (
             self.stopping
@@ -721,16 +747,17 @@ class Studio(QWidget):
                 or monotonic() - self.last_ack > 4
             ):
                 return
-        elif self.status != "Preview":
+        elif not self.lab and self.status != "Preview":
             return
         self.key(DIRECT_KEYS[action], direct=True)
+        return True
 
     def toggle(self):
         if self.link:
             self.release()
         elif not self.stopping:
             self.link = StudioLink(self.address)
-            self.link.knob = self.prefs.knob and not self.adapter
+            self.link.knob = self.prefs.knob and not self.direct
             self.status = "Searching"
             self.last = None
             self.last_ack = 0
@@ -781,7 +808,7 @@ class Studio(QWidget):
     def turn(self, steps, now):
         if not (
             self.prefs.knob
-            and not self.adapter
+            and not self.direct
             and self.source in (0, 7)
             and steps
             and now >= self.knob_armed
@@ -806,7 +833,7 @@ class Studio(QWidget):
         data = get_data(
             self.sampler, self.limits, self.source if self.source != -1 else None, vol
         )
-        data.controls = CONTROL_ADAPTER if self.adapter else CONTROL_STANDARD
+        data.controls = CONTROL_ADAPTER if self.direct else CONTROL_STANDARD
         custom = self.tile.current() if self.tile and opened and app == RADIO else None
         if custom is not None:
             screen = "Custom"
@@ -835,6 +862,8 @@ class Studio(QWidget):
             hint = "Click a tile or use the arrows and Enter. Esc goes back."
             if self.adapter:
                 hint = "Move the joystick to highlight a tile. Click to open it."
+            elif self.lab:
+                hint = "Use the arrows to move. Enter opens the selected tile."
         elif app == RESOURCES:
             hint = "Left and right change the view. AI percentages show remaining plan usage."
             action = "View"
@@ -844,7 +873,7 @@ class Studio(QWidget):
         elif custom is not None:
             action = "Home"
             hint = "Showing the custom PNG tile. Press Back or Enter to return Home."
-        elif self.adapter:
+        elif self.direct:
             action = "Home"
             hint = (
                 "FM tuning needs the factory controls. Click or press Back for Home."
@@ -925,6 +954,8 @@ class Studio(QWidget):
         self.timer.stop()
         if self.adapter:
             self.adapter.stop()
+        if self.lab:
+            self.lab.stop()
         self.release()
         if self.stopping:
             self.stopping.wait(5)
@@ -951,8 +982,14 @@ def main():
         action="store_true",
         help="Enable local Codex and Claude usage and activity monitoring",
     )
-    parser.add_argument(
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument(
         "--adapter", action="store_true", help="Use the optional Pico HID adapter"
+    )
+    controls.add_argument(
+        "--switch-lab",
+        action="store_true",
+        help="Simulate candidate switch contacts and optionally observe USB media reports",
     )
     parser.add_argument("--tile", help="Use a local 128 x 128 PNG in the Radio slot")
     for flag in ("home", "minimized", "verify", "snapshot"):
@@ -992,6 +1029,7 @@ def main():
         prefs_path=HOME / "custom.json" if args.tile else PREFS,
         address=args.address,
         adapter=adapter,
+        switch_lab=args.switch_lab,
         verify="--verify" in sys.argv,
     )
     if snapshot:

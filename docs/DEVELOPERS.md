@@ -62,6 +62,8 @@ With the SDK interpreter run `python my_tile.py 65`, then launch Studio with `--
 | `tiivoo2.apps.publish(path, image)` | Write a local tile via atomic replacement. Requires an existing parent directory. |
 | `await tiivoo2.apps.run(draw, fps=4, duration=None, address=None)` | Call a synchronous renderer with elapsed seconds and await one frame at a time. Target 0.1–10 fps. Returns an acknowledged frame count. |
 | `tiivoo2.controls.DirectControls()` | Optional HID adapter reader. Install the controls extra first. Call start(), drain pending() frequently and call stop() in a finally block. |
+| `tiivoo2.key_board.contact_mask(closed_pairs)` | Convert a complete set of [candidate closures](../adapter/CONTACTS.md#run-the-proposed-map-in-software) into a Studio adapter mask. No input devices or extra packages required. |
+| `tiivoo2.speaker_usb.MediaMonitor()` | Optional read-only Windows [USB observation](STUDIO.md#switch-lab). With the controls extra installed, call `start()` once, read `latest`, then `stop()` and `join()`. Ends after 30 seconds. Never sends navigation actions. |
 
 For an app with its own Bluetooth session, keep one connection open and reuse it. The following example reads the current source and displays a supported input. A paused source causes no frame write.
 
