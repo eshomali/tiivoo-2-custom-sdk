@@ -8,6 +8,8 @@
 
 The [photos of both boards](WIRING.md) show a shared front PCB. The display flex appears to connect to it, and the knob handles power. **Leave the factory ribbon in place.** A simple swap of the whole assembly could disable the screen and power control. No separate plug for just the joystick and Back appears in the photos. Hold off on ordering parts.
 
+The [candidate switch contacts](CONTACTS.md) are for comparison with a spare board. There is no verified ribbon pinout.
+
 Suggested message to Divoom, unsent
 
 > Does the Tiivoo-2 have a mode to send joystick and Back events to Windows while suppressing its stock menus? For the Key and Main boards marked REV1-1, DATE 20240410 in FCC exhibit 7354672, can you share the connector drawing, cable contact orientation and signal names? In particular, are the five joystick actions and Back independent contacts, a resistor ladder or a scanned matrix? Which lines must stay connected for the display, knob, power and source selection? A spare Key board part number would also help.

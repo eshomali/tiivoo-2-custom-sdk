@@ -2,6 +2,8 @@
 
 **The joystick, Back and power/volume control share one printed circuit board.** The [internal photos, page 2](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf#page=2) show both sides. They do not establish a speaker pinout. Keep the speaker closed. The [Pico bench map](README.md#bench-test-without-opening-the-speaker) describes a separate test circuit.
 
+See the [candidate contact map for all six actions](CONTACTS.md). Two switch drawings fit the asymmetric pattern in the photographs. The proposed pairs are at the joystick and Back switch only. No ribbon wire, voltage or ground has been identified.
+
 ## What the teardown shows
 
 Shenzhen Anbotek project 18220WC400927, Appendix III. Page numbers refer to the [seven-page PDF](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf). The observations apply to this photographed sample. Other production revisions could differ.
@@ -29,6 +31,12 @@ Shenzhen Anbotek project 18220WC400927, Appendix III. Page numbers refer to the 
 ```
 
 The dotted routes are inferences from the physical layout. No separate joystick or Back harness is visible. Treat the wide ribbon as potentially carrying screen signals, illumination, knob and power control as well as button inputs. **Do not replace this ribbon with a Pico connection.**
+
+### Ribbon size estimates
+
+The front view on page 2 shows about five solder tails along one edge of the narrow socket and eight along one edge of the wide socket. The visible tails repeat at roughly 1 mm. The lower view on page 5 shows about sixteen much more closely spaced tails on Main. Their overall span against the ruler is roughly 7.5 mm, consistent with fifteen intervals at 0.5 mm.
+
+**A 16-position, 0.5 mm interconnect is one possibility.** Alternating contacts could explain why only eight tails are visible on one side of the Key socket. [JST's FLZT drawing](https://www.jst.com/wp-content/uploads/2021/08/eFLZT.pdf#page=1) illustrates staggered terminals in a different connector. We cannot see the far row, the cable ends or the contact orientation well enough to identify a part. Do not order an adapter or cable from this estimate.
 
 ## What the controls do
 
