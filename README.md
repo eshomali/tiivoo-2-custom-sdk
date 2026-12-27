@@ -35,11 +35,13 @@ import asyncio
 from PIL import Image, ImageDraw
 from tiivoo2 import connect
 
+
 async def main():
     frame = Image.new("RGB", (128, 128), "#09131b")
     ImageDraw.Draw(frame).text((16, 54), "Hello, Tiivoo!", fill="#65e7bd")
     async with connect() as screen:
         print(await screen.show(frame))
+
 
 asyncio.run(main())
 ```
