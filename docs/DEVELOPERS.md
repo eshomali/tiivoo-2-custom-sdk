@@ -102,6 +102,33 @@ asyncio.run(main())
 - The examined unit had one USB configuration, storage, audio interfaces and a Consumer Control HID interface. Windows exposed media controls. Tests did not yield distinct joystick or Back events on the custom screen. The [Pico protocol and inspection worksheet](../adapter/README.md) describe a separate, electrically unverified option. Stock menus, Bluetooth pairing and radio remain factory functions.
 - No model-specific operating system, firmware installation, persistent writes, firmware recovery, raw command console or lock bypass is provided. This project is independent of Divoom. Treat compatibility with other regional variants and firmware revisions as unknown.
 
+## Native switch input
+
+The [C11 sample](../examples/switches.c) exercises all six proposed closures with the real [launcher](../studio/ui.c), an updated CPU value and a return to Home. It has no USB, Python or speaker dependency. Build it from the repository root in a Visual Studio developer shell. Use a separate output folder to keep the object files out of the checkout root.
+
+~~~powershell
+New-Item -ItemType Directory -Force .work\switch-demo | Out-Null
+Push-Location .work\switch-demo
+cl.exe /nologo /std:c11 /W4 /WX /utf-8 ..\..\studio\ui.c ..\..\examples\switches.c /Fe:switch-demo.exe
+.\switch-demo.exe
+Pop-Location
+~~~
+
+On Linux, use `cc -std=c11 studio/ui.c examples/switches.c -o switch-demo && ./switch-demo`.
+
+For a platform with a verified contact reader, keep a zero-initialized `UiContactFilter` per input. Pass a complete snapshot and a monotonic 32-bit millisecond timestamp to [`ui_sample_contacts`](../studio/ui.h). Use names from the [front-view map](../adapter/CONTACTS.md). These are symbolic bits local to this API. They have no connection to the Studio USB packet layout.
+
+| Sample | Value |
+| --- | --- |
+| All contacts known open | `0` |
+| One closed pair, for example Right | `UI_OUTER_BOTTOM \| UI_OUTER_MIDDLE` |
+| Back | `UI_B_LEFT \| UI_B_RIGHT` |
+| Missing or ambiguous observation, or multiple pairs | `UI_CONTACTS_UNKNOWN` |
+
+Poll through both the press and release. The example samples every 5 ms. A stable 20 ms release arms one stable 20 ms press. A held startup button or ambiguous input must clear first. Reset the filter when changing sources. The function dispatches accepted actions to `ui_event` internally. Handle `SAVE_CONFIG` or `REDRAW` as appropriate. Keep rendering fresh telemetry when the return value is `UI_NO_EVENT`. Use `CONTROL_ADAPTER` for redirected input. A second click in Music or Radio returns Home and keeps the display stream active.
+
+There is no Tiivoo GPIO assignment, bootloader or vendor event source in this code. The C executable runs on the build host. The desktop switch lab exercises the separate Python and Pico path. Both implement the same proposed contact table.
+
 ## Build and release
 
 The Windows UI uses [portable C11](../studio/ui.c) and [a fixed ABI](../studio/ui.h). Keep the ctypes layout and ABI check in [studio_ui.py](../studio/studio_ui.py) synchronized when changing sizes. The renderer returns 16-color indices and never performs device I/O. The public SDK wheel includes only the Python package. Studio, C source, tests, examples and Pico files are in the repository and Windows ZIP.

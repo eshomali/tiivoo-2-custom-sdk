@@ -19,6 +19,7 @@ jobs:
       - run: python -m unittest discover -s tests
       - run: python -m examples.focus --preview test.png
       - run: tiivoo2 preview test.png scaled.png
+      - run: cc -std=c11 -Wall -Wextra -Werror studio/ui.c examples/switches.c -o switch-demo && ./switch-demo
   studio:
     runs-on: windows-latest
     timeout-minutes: 15

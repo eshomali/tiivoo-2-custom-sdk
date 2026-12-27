@@ -1,5 +1,6 @@
 """Exercise the proposed switch map and a completely separate USB monitor."""
 
+import ctypes as ct
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,9 +15,107 @@ from studio.app import Studio
 from studio.counters import Sample
 from studio.plan_limits import ROOT
 from studio.studio_link import StudioLink
-from studio.studio_ui import MUSIC, NEXT, RESOURCES, SETTINGS, Preferences
+from studio.studio_ui import (
+    MUSIC,
+    NEXT,
+    RESOURCES,
+    SETTINGS,
+    Config,
+    Launcher,
+    Preferences,
+    State,
+)
 from tiivoo2 import speaker_usb as usb
 from tiivoo2.codec import SOURCES
+from tiivoo2.key_board import CANDIDATE_PAIRS
+
+
+class ContactFilter(ct.Structure):
+    _fields_ = [
+        ("since_ms", ct.c_uint32),
+        ("terminals", ct.c_uint),
+        ("seen", ct.c_uint8),
+        ("ready", ct.c_uint8),
+    ]
+
+
+@unittest.skipUnless(native_build(), "Build the portable UI first")
+class NativeContacts(unittest.TestCase):
+    def setUp(self):
+        self.launcher = Launcher(Preferences(startup=-1))
+        self.sample = self.launcher.dll.ui_sample_contacts
+        self.sample.argtypes = (
+            ct.POINTER(State),
+            ct.POINTER(Config),
+            ct.POINTER(ContactFilter),
+            ct.c_uint,
+            ct.c_uint32,
+        )
+        self.sample.restype = ct.c_int
+        self.reader = ContactFilter()
+
+    def read(self, terminals, t):
+        return self.sample(
+            self.launcher.state, self.launcher.cfg, self.reader, terminals, t
+        )
+
+    def test_all_256_terminal_masks_match_the_sdk(self):
+        terminals = (
+            "inner_top",
+            "inner_middle",
+            "inner_bottom",
+            "outer_top",
+            "outer_middle",
+            "outer_bottom",
+            "b_left",
+            "b_right",
+        )
+        proposed = {
+            sum(1 << terminals.index(k) for k in pair): mask
+            for mask, pair in CANDIDATE_PAIRS.items()
+        }
+        for bits in range(256):
+            with self.subTest(bits=bits):
+                self.reader = ContactFilter()
+                self.launcher.state = State(1, 0, 0)
+                for t in (0, 20):
+                    self.assertEqual(self.read(0, t), -1)
+                for t in (21, 40):
+                    self.assertEqual(self.read(bits, t), -1)
+                mask = proposed.get(bits)
+                self.assertEqual(self.read(bits, 41), -1 if mask is None else 0)
+                self.assertEqual(self.read(bits, 400), -1)
+                self.assertEqual(
+                    self.launcher.state.cursor, {1: 0, 2: 2, 4: 3, 8: 3}.get(mask, 1)
+                )
+                self.assertEqual(self.launcher.state.opened, int(mask == 16))
+
+    def test_startup_invalid_press_release_wrap_and_audio_handoff(self):
+        right, select, back = 32 | 16, 32 | 8, 64 | 128
+        for bits, t in (
+            (right, 0),
+            (right, 30),
+            (0, 41),
+            (0, 61),
+            (255, 90),
+            (select, 91),
+            (select, 120),
+            (0, 150),
+            (0, 170),
+            (right, 0xFFFFFFF8),
+            (right, 11),
+        ):
+            self.assertEqual(self.read(bits, t), -1)
+        self.assertEqual(self.read(right, 12), 0)
+        self.assertEqual(self.launcher.app, MUSIC)
+        for index, (bits, opened) in enumerate(
+            ((select, 1), (select, 0), (select, 1), (back, 0))
+        ):
+            t = 100 + index * 100
+            for code, dt in ((0, 0), (0, 20), (bits, 21)):
+                self.assertEqual(self.read(code, t + dt), -1)
+            self.assertEqual(self.read(bits, t + 41), 0)
+            self.assertEqual(self.launcher.state.opened, opened)
 
 
 class USBMonitor(unittest.TestCase):

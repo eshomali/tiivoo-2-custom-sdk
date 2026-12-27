@@ -42,6 +42,40 @@ int ui_event(UiState *s, UiConfig *c, int event) {
     return REDRAW;
 }
 
+/* Proposed closures from adapter/CONTACTS.md. Never assume a ground return.
+ * A platform reader must supply an unambiguous snapshot or UNKNOWN. */
+static int contact_key(unsigned terminals) {
+    switch (terminals) {
+        case UI_OUTER_BOTTOM | UI_INNER_TOP:    return UP;
+        case UI_OUTER_BOTTOM | UI_INNER_MIDDLE: return PREV;
+        case UI_OUTER_BOTTOM | UI_INNER_BOTTOM: return DOWN;
+        case UI_OUTER_BOTTOM | UI_OUTER_TOP:    return SELECT;
+        case UI_OUTER_BOTTOM | UI_OUTER_MIDDLE: return NEXT;
+        case UI_B_LEFT | UI_B_RIGHT:            return BACK;
+        default: return 0;
+    }
+}
+
+int ui_sample_contacts(UiState *s, UiConfig *c, UiContactFilter *filter,
+                       unsigned terminals, uint32_t now_ms) {
+    int key=contact_key(terminals);
+    if (!filter->seen || filter->terminals!=terminals) {
+        filter->seen=1;
+        filter->terminals=terminals;
+        filter->since_ms=now_ms;
+        if (terminals && !key) filter->ready=0;
+        return UI_NO_EVENT;
+    }
+    if ((uint32_t)(now_ms-filter->since_ms)<20u) return UI_NO_EVENT;
+    if (!terminals) filter->ready=1;
+    if (!key || !filter->ready) return UI_NO_EVENT;
+    filter->ready=0;
+    /* A redirected panel cannot control the factory audio UI. Keep streaming. */
+    int a=app(c,s->cursor);
+    if (s->opened && key==SELECT && (a==MUSIC || a==RADIO)) key=BACK;
+    return ui_event(s,c,key);
+}
+
 /* Original five-column glyphs. Rows use five low bits, most significant on left. */
 static const char alphabet[]="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%:.-/<>+ ";
 static const U8 glyphs[][7]={
