@@ -14,6 +14,7 @@ Optional commands from PowerShell inside the extracted folder
 ~~~powershell
 & '.\Tiivoo Studio.exe' --home
 & '.\Tiivoo Studio.exe' --agents --connect
+& '.\Tiivoo Studio.exe' --usb-tracks --connect
 & '.\Tiivoo Studio.exe' --adapter --home
 & '.\Tiivoo Studio.exe' --switch-lab
 ~~~
@@ -33,6 +34,19 @@ py -3.13 -m venv .venv
 
 The C build creates `.work\ui-build\tiivoo_ui.dll`. Run the application from its project root. Rebuild the DLL after editing the C source or header. The SDK module is available directly in this checkout.
 
+## USB joystick
+
+From Studio 0.3.0 onward you can change Resources views with the joystick on a closed Tiivoo-2. Windows also receives Previous and Next Track. Pause playback first and use a queue where track changes are acceptable. Some knob shortcuts send the same commands.
+
+1. Connect the speaker to the PC with a USB **data** cable. Select **USB audio** on the speaker, return to the clock and leave Windows Bluetooth on for the display.
+2. Close other display writers. From the extracted Windows folder, run `& '.\Tiivoo Studio.exe' --usb-tracks --connect`. From a built checkout use `.\.venv\Scripts\python.exe run_studio.py --usb-tracks --connect`. Add `--agents` if you also want the optional usage readers.
+3. Select **Resources** in Studio if needed. Wait for **USB audio**, **Live on speaker** and **Speaker connected**. Nudge Right to move from **PC + agents** to **PC only**. Nudge Left to go back. This also works minimized. The speaker sends input over USB while the PC sends frames over Bluetooth LE.
+4. Use the desktop controls for Open and Back. On the tested speaker, Up and Down briefly brought up the clock and a loading screen. Allow Resources to return. No usable click or Back event was observed. Avoid double-pressing Back because it can change source.
+
+The feature is opt-in. Leave off `--usb-tracks` on your next launch to disable it. It disables volume-based navigation during that session. It cannot run alongside `--adapter` or `--switch-lab`. Music and Radio return Home on a second desktop click in this mode. Use **Release screen** for factory playback controls.
+
+If horizontal nudges do nothing, check the USB data connection and the actual audio source. Disconnect other devices with the same USB IDs. See [physical input and diagnostics](PHYSICAL-INPUT.md) for how to distinguish USB events from a display issue.
+
 ## Switch lab
 
 Use **`--switch-lab`** in Studio 0.2.0 or newer to try the [candidate contact pairs](../adapter/CONTACTS.md) without opening a speaker. From a built source checkout run `.\.venv\Scripts\python.exe run_studio.py --switch-lab`. The lab opens on Home, uses temporary settings and leaves your normal Studio preferences alone. It is separate from `--adapter`.
@@ -43,7 +57,7 @@ Use **`--switch-lab`** in Studio 0.2.0 or newer to try the [candidate contact pa
 2. Press **Click** on Resources. The PC counters continue updating. **Back** returns to Home. In this mode, both audio tiles also return Home on a second click. **Show on Tiivoo** is optional. Only use it if no other program is sending frames. A stock menu can still cover the image.
 3. To check a sealed speaker with USB data connected, choose **Listen for 30 s**. The lower area counts actual reports from one matching USB Consumer Control interface and shows the last nonzero pair of bytes. Leave the knob alone while checking the joystick and Back. Use **Stop listening** to finish early. The listener makes no changes to audio, stores no recording and stops on close.
 
-The tested Windows collection is interface 4, usage page `0C`, usage `01`, VID/PID `4C4A:4E55`. These identifiers can be shared by other products. Check which USB audio devices are attached. The listener declines multiple matches. Both press and release reports can count. A media report is **not** evidence of a particular switch. Zero reports only describes that interface and time window. The monitor never maps a media key to navigation. An original button still needs a separate, verified event source.
+The tested Windows collection is interface 4, usage page `0C`, usage `01`, VID/PID `4C4A:4E55`. These identifiers can be shared by other products. Check which USB audio devices are attached. The listener declines multiple matches. Both press and release reports can count. USB media reports alone cannot identify which switch sent them. The lab only counts reports. Use [USB joystick](#usb-joystick) for live navigation.
 
 ## First connection
 
@@ -59,7 +73,7 @@ The tested Windows collection is interface 4, usage page `0C`, usage `01`, VID/P
 - **Radio** is a handoff to the factory controls. Studio does not tune FM or change the audio source. FM, card, line-in and unknown modes pause the display.
 - **Settings** controls theme, menu style and resource layout. Use the desktop editor for per-color customization, ordering, hiding, renaming and startup selection. Names allow 1–9 ASCII letters, numbers, spaces or . + / -. Keep one tile visible.
 - The optional **Volume knob** navigation infers turns from actual volume changes. Turn once to exit to Home, turn to select, pause for two seconds to open. This changes real volume. Other volume changes can also trigger it. It is disabled by default.
-- **Original joystick and Back** require an independently tested adapter. Standard USB media reports and observed Bluetooth notifications did not provide raw buttons. Read the [adapter constraints](../adapter/README.md) first. In adapter mode both audio tiles return Home on click to preserve streaming.
+- **Original joystick** supports Left and Right in [USB joystick mode](#usb-joystick). The separate six-switch [adapter design](../adapter/README.md) is still unverified. In adapter mode both audio tiles return Home on click to preserve streaming.
 
 ## Options
 
@@ -73,6 +87,8 @@ Append these to the launch command. For example, launch `run_studio.py --agents 
 | `--minimized` | Keep the app on the taskbar |
 | `--agents` | Opt in to local Codex and Claude readers for this run |
 | `--adapter` | Enable the separate Pico controller and ignore knob navigation |
+| `--usb-tracks` | Accept the speaker's Previous and Next Track reports as Left and Right in live USB audio |
+| `--trace-input` | With `--usb-tracks`, log [USB and Bluetooth metadata](PHYSICAL-INPUT.md#trace-both-connections) locally for up to 15 minutes |
 | `--tile PATH.png` | Replace the Radio slot with a local live PNG tile, using separate preferences |
 | `--snapshot` | Capture an offline preview then exit, disabling Bluetooth, AI and adapter access |
 | `--verify` | Record aggregate transport counts, page and source for up to ten minutes |

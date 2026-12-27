@@ -235,6 +235,7 @@ class Studio(QWidget):
         self.knob_armed = 0
         self.last_turn = 0
         self.adapter = adapter
+        self.usb_tracks = getattr(adapter, "usb_tracks", False) is True
         self.direct = bool(adapter or self.lab)
         self.status = "Preview"
         self.source = None
@@ -251,6 +252,8 @@ class Studio(QWidget):
         self.own_inputs = inputs is None
         self.last = None
         self.setWindowTitle("Tiivoo Studio Adapter" if adapter else "Tiivoo Studio")
+        if self.usb_tracks:
+            self.setWindowTitle("Tiivoo Studio · USB track controls")
         if self.lab:
             self.setWindowTitle("Tiivoo Studio · Switch lab")
         self.setStyleSheet(STYLE)
@@ -446,7 +449,9 @@ class Studio(QWidget):
         )
         if self.adapter:
             self.knob.hide()
-            controls.addWidget(tag("USB CONTROLS", "caption"))
+            controls.addWidget(
+                tag("USB TRACKS" if self.usb_tracks else "USB CONTROLS", "caption")
+            )
             self.adapter_label = tag("", "sub")
             controls.addWidget(self.adapter_label)
         controls.addStretch()
@@ -488,6 +493,10 @@ class Studio(QWidget):
         if self.adapter:
             self.note.setText(
                 "Use the joystick to move, click to select and press Back for Home. The adapter works while Studio is minimized."
+            )
+        if self.usb_tracks:
+            self.note.setText(
+                "Left and Right use Previous and Next in live USB audio. Windows may also change tracks. Knob shortcuts can send the same signals."
             )
         self.theme_name.setText(THEMES[p.theme])
         for i, w in enumerate(self.colors):
@@ -732,6 +741,10 @@ class Studio(QWidget):
     def adapter_input(self, action):
         if not self.direct or action not in DIRECT_KEYS:
             return
+        if self.usb_tracks and (
+            not self.link or self.source != 7 or action not in ("left", "right")
+        ):
+            return
         if (
             self.stopping
             or QApplication.activeModalWidget()
@@ -750,6 +763,10 @@ class Studio(QWidget):
         elif not self.lab and self.status != "Preview":
             return
         self.key(DIRECT_KEYS[action], direct=True)
+        if self.usb_tracks and self.adapter.trace:
+            self.adapter.trace.note(
+                f"Applied {action} view={self.prefs.view} frame={self.ok}"
+            )
         return True
 
     def toggle(self):
@@ -757,6 +774,8 @@ class Studio(QWidget):
             self.release()
         elif not self.stopping:
             self.link = StudioLink(self.address)
+            if self.usb_tracks:
+                self.link.input_trace = self.adapter.trace
             self.link.knob = self.prefs.knob and not self.direct
             self.status = "Searching"
             self.last = None
@@ -860,7 +879,9 @@ class Studio(QWidget):
         action = "Open"
         if not opened:
             hint = "Click a tile or use the arrows and Enter. Esc goes back."
-            if self.adapter:
+            if self.usb_tracks:
+                hint = "USB track keys move the selection. Open and Back use the PC."
+            elif self.adapter:
                 hint = "Move the joystick to highlight a tile. Click to open it."
             elif self.lab:
                 hint = "Use the arrows to move. Enter opens the selected tile."
@@ -873,6 +894,9 @@ class Studio(QWidget):
         elif custom is not None:
             action = "Home"
             hint = "Showing the custom PNG tile. Press Back or Enter to return Home."
+        elif self.usb_tracks:
+            action = "Home"
+            hint = "Use Open or Back on the PC to return Home. Audio stays with the speaker."
         elif self.direct:
             action = "Home"
             hint = (
@@ -987,27 +1011,46 @@ def main():
         "--adapter", action="store_true", help="Use the optional Pico HID adapter"
     )
     controls.add_argument(
+        "--usb-tracks",
+        action="store_true",
+        help="Use real USB Previous/Next as Left/Right in live USB audio. Media playback may also change.",
+    )
+    controls.add_argument(
         "--switch-lab",
         action="store_true",
         help="Simulate candidate switch contacts and optionally observe USB media reports",
     )
     parser.add_argument("--tile", help="Use a local 128 x 128 PNG in the Radio slot")
+    parser.add_argument(
+        "--trace-input",
+        action="store_true",
+        help="Log 15 minutes of USB and BLE event metadata with --usb-tracks",
+    )
     for flag in ("home", "minimized", "verify", "snapshot"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args()
+    if args.trace_input and not args.usb_tracks:
+        parser.error("--trace-input requires --usb-tracks")
     from .tile import Tile
 
     if args.tile and not args.tile.lower().endswith(".png"):
         parser.error("--tile must point to a PNG file")
+    (HOME / ".work").mkdir(parents=True, exist_ok=True)
     adapter = None
     if args.adapter and not args.snapshot:
         from tiivoo2.controls import DirectControls
 
         adapter = DirectControls()
-    (HOME / ".work").mkdir(parents=True, exist_ok=True)
+    if args.usb_tracks and not args.snapshot:
+        from tiivoo2.controls import UsbTrackControls
+        from tiivoo2.input_trace import InputTrace
+
+        adapter = UsbTrackControls(
+            InputTrace(HOME / ".work") if args.trace_input else None
+        )
 
     app = QApplication(sys.argv)
-    app.setApplicationName("Tiivoo Studio Adapter" if adapter else "Tiivoo Studio")
+    app.setApplicationName("Tiivoo Studio Adapter" if args.adapter else "Tiivoo Studio")
     app.setStyle("Fusion")
     if not getattr(sys, "frozen", False):
         app.setWindowIcon(QIcon(str(ROOT / "studio" / "studio.ico")))

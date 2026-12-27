@@ -202,7 +202,7 @@ class SourcePaused(DisplayError):
 
 @asynccontextmanager
 async def connect(
-    address: str | None = None, *, timeout: float = 5.0
+    address: str | None = None, *, timeout: float = 5.0, input_trace=None
 ) -> AsyncIterator[Display]:
     """Open exactly one matching Tiivoo-2, subscribe and disconnect on exit."""
     with _single_writer():
@@ -212,7 +212,10 @@ async def connect(
             if not service or not all(service.get_characteristic(k) for k in (TX, RX)):
                 raise DisplayError("Unexpected Bluetooth service profile")
             display = Display(client)
-            await client.start_notify(RX, display._notify)
+            if input_trace is None:
+                await client.start_notify(RX, display._notify)
+            else:
+                await input_trace.subscribe(client, display._notify)
             try:
                 yield display
             finally:

@@ -1,4 +1,4 @@
-"""Opt-in reader for the separate Pico control adapter. No global key hooks."""
+"""Opt-in HID input from a Pico adapter or the speaker's USB audio interface."""
 
 from queue import Empty, Full, Queue
 from threading import Event, Thread
@@ -45,10 +45,18 @@ class Decoder:
 class DirectControls:
     """Read the dedicated HID collection without blocking the UI or BLE worker."""
 
+    usb_tracks = False
+    label = "adapter"
+    decoder_type = Decoder
+
+    @staticmethod
+    def paths():
+        return matching_paths()
+
     def __init__(self):
         self.done = Event()
         self.events = Queue(maxsize=16)
-        self.status = "Looking for adapter"
+        self.status = f"Looking for {self.label}"
         self.session = None
         self.worker = Thread(target=self._run, daemon=True, name="Studio switches")
 
@@ -74,14 +82,14 @@ class DirectControls:
         device = hid.device()
         device.open_path(path)
         try:
-            decoder = Decoder()
-            self.status = "Adapter connected"
+            decoder = self.decoder_type()
+            self.status = f"{self.label.capitalize()} connected"
             session = self.session = object()
             check_at = monotonic() + 2
             while not self.done.is_set():
                 packet = device.read(64, 100)
                 if monotonic() >= check_at:
-                    if matching_paths() != [path]:
+                    if self.paths() != [path]:
                         break
                     check_at = monotonic() + 2
                 if packet:
@@ -99,17 +107,61 @@ class DirectControls:
     def _run(self):
         while not self.done.is_set():
             try:
-                paths = matching_paths()
+                paths = self.paths()
                 if len(paths) == 1:
                     self._capture(paths[0])
-                    self.status = "Adapter disconnected"
+                    self.status = f"{self.label.capitalize()} disconnected"
                 else:
                     self.status = (
-                        "Multiple adapters" if paths else "Waiting for adapter"
+                        f"Multiple {self.label}s"
+                        if paths
+                        else f"Waiting for {self.label}"
                     )
             except (OSError, ValueError, RuntimeError):
-                self.status = "Reconnecting adapter"
+                self.status = f"Reconnecting {self.label}"
             self.done.wait(1)
+
+
+class TrackDecoder:
+    """A horizontal nudge and a knob shortcut can look identical over USB."""
+
+    def __init__(self, trace=None):
+        self.released = True
+        self.trace = trace
+
+    def decode(self, packet):
+        from .speaker_usb import NEXT, PREVIOUS, report_bytes
+
+        data = report_bytes(packet)
+        if self.trace is not None:
+            self.trace.usb(data)
+        if data == b"\x00\x00":
+            self.released = True
+            return None
+        previous, self.released = self.released, False
+        if previous:
+            return {PREVIOUS: "left", NEXT: "right"}.get(data)
+        return None
+
+
+class UsbTrackControls(DirectControls):
+    """Only accept track edges from the matching speaker media interface."""
+
+    usb_tracks = True
+    label = "speaker"
+
+    def __init__(self, trace=None):
+        self.trace = trace
+        super().__init__()
+
+    def decoder_type(self):
+        return TrackDecoder(self.trace)
+
+    @staticmethod
+    def paths():
+        from .speaker_usb import media_paths
+
+        return media_paths()
 
 
 if __name__ == "__main__":

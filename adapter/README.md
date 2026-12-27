@@ -1,5 +1,7 @@
 # Original joystick and Back button
 
+For live Left and Right on a closed speaker, start with [Studio USB joystick mode](../docs/STUDIO.md#usb-joystick). It needs no adapter. The design below explores separate access to all six switches.
+
 **Status**  ·  Bench prototype. The Windows app runs. The six controls have passed software replay. No Pico, original switch assembly or custom cable has been tested. No Tiivoo connector pin has been identified.
 
 [Technician worksheet](Tiivoo-2-switch-check.pdf) · [Windows preview](../docs/studio.png) · [Pico files](pico/) · [Windows reader](../tiivoo2/controls.py) · [Offline tests](../studio_tests/test_direct.py)

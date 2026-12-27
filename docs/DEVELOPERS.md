@@ -18,7 +18,7 @@ Open another PowerShell in the same folder. Start Studio with the tile selected.
 & '.\Tiivoo Studio.exe' --tile focus.png
 ~~~
 
-**Custom** takes the Radio position under a separate layout profile. If you previously chose another opening screen in that profile, open Custom from Home. Click **Show on Tiivoo** for live output. Press Esc or click Home to browse other tiles. The timer can keep running. Stopping the producer leaves its last picture. Start Studio without the option to restore Radio. On the unmodified speaker, joystick navigation is still local to the stock firmware.
+**Custom** takes the Radio position under a separate layout profile. If you previously chose another opening screen in that profile, open Custom from Home. Click **Show on Tiivoo** for live output. Press Esc or click Home to browse other tiles. The timer can keep running. Stopping the producer leaves its last picture. Start Studio without the option to restore Radio. Studio can read [horizontal track commands](PHYSICAL-INPUT.md) in USB audio. The PNG producer receives no automatic input events.
 
 For a source checkout, install the SDK using the steps in the [README](../README.md), run the commands below from the project root, and use [Studio's source instructions](STUDIO.md) for its extra dependencies. Only the last command contacts a speaker. Close Studio first.
 
@@ -62,6 +62,8 @@ With the SDK interpreter run `python my_tile.py 65`, then launch Studio with `--
 | `tiivoo2.apps.publish(path, image)` | Write a local tile via atomic replacement. Requires an existing parent directory. |
 | `await tiivoo2.apps.run(draw, fps=4, duration=None, address=None)` | Call a synchronous renderer with elapsed seconds and await one frame at a time. Target 0.1–10 fps. Returns an acknowledged frame count. |
 | `tiivoo2.controls.DirectControls()` | Optional HID adapter reader. Install the controls extra first. Call start(), drain pending() frequently and call stop() in a finally block. |
+| `tiivoo2.controls.UsbTrackControls(trace=None)` | Read the speaker's USB Previous and Next Track events as `left` and `right`. Same lifecycle as DirectControls. See [live input](PHYSICAL-INPUT.md#read-horizontal-input-in-an-sdk-app) for the source and freshness checks your app must apply. |
+| `tiivoo2.input_trace.InputTrace(folder)` | Optional local observer for an existing directory. Pass the same instance to `UsbTrackControls(trace)` and `connect(input_trace=trace)`. See [trace contents and limits](PHYSICAL-INPUT.md#trace-both-connections). |
 | `tiivoo2.key_board.contact_mask(closed_pairs)` | Convert a complete set of [candidate closures](../adapter/CONTACTS.md#run-the-proposed-map-in-software) into a Studio adapter mask. No input devices or extra packages required. |
 | `tiivoo2.speaker_usb.MediaMonitor()` | Optional read-only Windows [USB observation](STUDIO.md#switch-lab). With the controls extra installed, call `start()` once, read `latest`, then `stop()` and `join()`. Ends after 30 seconds. Never sends navigation actions. |
 
@@ -99,7 +101,7 @@ asyncio.run(main())
 - The working device advertises **Divoom Tiivoo 2-Light**. The service and TX/RX characteristic UUIDs are in [codec.py](../tiivoo2/codec.py). Studio uses the same [display session](../tiivoo2/display.py) as the SDK.
 - Source and volume are queried independently. Only Bluetooth audio (0) and USB audio (7) allow temporary images. The transport compresses 128 × 128 RGB with Zstandard, splits the payload into 256-byte chunks, honors the write characteristic limit and handles bounded retry requests. The final status is correlated with an observed transfer. It cannot prove the device is showing the pixels.
 - Prefer flat colors and high contrast. A typical short frame transfers more quickly than a noisy photo. The Studio worker keeps the newest picture and refreshes an unchanged view periodically. Neither the SDK nor the speaker guarantees a frame rate.
-- The examined unit had one USB configuration, storage, audio interfaces and a Consumer Control HID interface. Windows exposed media controls. Tests did not yield distinct joystick or Back events on the custom screen. The [Pico protocol and inspection worksheet](../adapter/README.md) describe a separate, electrically unverified option. Stock menus, Bluetooth pairing and radio remain factory functions.
+- The examined unit had one USB configuration, storage, audio interfaces and a Consumer Control HID interface. Horizontal joystick nudges produced Previous and Next Track reports during live Resources updates in USB audio. We found no distinct Up, Down, center click or Back input. The [Pico protocol and inspection worksheet](../adapter/README.md) describe a separate, electrically unverified option. Stock menus, Bluetooth pairing and radio remain factory functions.
 - No model-specific operating system, firmware installation, persistent writes, firmware recovery, raw command console or lock bypass is provided. This project is independent of Divoom. Treat compatibility with other regional variants and firmware revisions as unknown.
 
 See the [physical input investigation](PHYSICAL-INPUT.md) for a timed USB report trace that runs beside an existing Bluetooth display writer.

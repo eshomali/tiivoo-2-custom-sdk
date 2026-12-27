@@ -13,6 +13,7 @@ from tiivoo2 import DisplayError, SourcePaused, connect
 class StudioLink:
     def __init__(self, address=None):
         self.address = address
+        self.input_trace = None
         self.events = SimpleQueue()
         self.quit = Event()
         self.latest = None
@@ -48,7 +49,9 @@ class StudioLink:
         while not self.quit.is_set():
             self.emit("ble", "Searching")
             try:
-                async with connect(self.address) as display:
+                async with connect(
+                    self.address, input_trace=self.input_trace
+                ) as display:
                     self.emit("ble", "Connected")
                     await self.run_link(display)
             except (
