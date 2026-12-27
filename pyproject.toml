@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiivoo2-custom-sdk"
+version = "0.1.0"
+description = "Unofficial host-side Python display SDK for the Divoom Tiivoo-2"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["bleak>=1.1,<4", "pillow>=11,<14", "zstandard>=0.23,<1"]
+
+[project.urls]
+Repository = "https://github.com/eshomali/tiivoo-2-custom-sdk"
+Issues = "https://github.com/eshomali/tiivoo-2-custom-sdk/issues"
+
+[project.optional-dependencies]
+controls = ["hidapi>=0.14,<1"]
+
+[project.scripts]
+tiivoo2 = "tiivoo2.__main__:main"
+
+[tool.setuptools]
+packages = ["tiivoo2"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
