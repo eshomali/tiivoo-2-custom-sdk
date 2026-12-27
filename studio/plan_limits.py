@@ -8,9 +8,9 @@ from math import isfinite
 from pathlib import Path
 from threading import Event, Thread, Timer
 from time import time
+from types import SimpleNamespace
 
 FIVE_HOURS, WEEK = 300, 10080
-from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ["LOCALAPPDATA"]) / "TiivooStudio"

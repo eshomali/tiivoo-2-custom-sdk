@@ -1,4 +1,7 @@
 /.work/
+/.runtime/
+/focus-preview.png
+/focus.png
 /.venv*/
 **/__pycache__/
 *.py[cod]

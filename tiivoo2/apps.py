@@ -7,7 +7,7 @@ from collections.abc import Callable
 from math import isfinite
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from time import monotonic
+from time import monotonic, sleep
 
 from PIL import Image
 
@@ -24,7 +24,15 @@ def publish(path: str | Path, image: Image.Image) -> None:
         temp = Path(f.name)
     try:
         image.convert("RGB").save(temp, format="PNG")
-        temp.replace(target)
+        # Windows may briefly hold the destination open while Studio reads it.
+        for attempt in range(5):
+            try:
+                temp.replace(target)
+                break
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                sleep(0.01)
     finally:
         temp.unlink(missing_ok=True)
 

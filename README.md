@@ -1,11 +1,23 @@
 # Tiivoo-2 Custom SDK
 
+[**Download Tiivoo Studio for Windows x64**](https://github.com/eshomali/tiivoo-2-custom-sdk/releases/latest/download/Tiivoo-Studio-Windows-x64.zip) · [All release files and checksums](https://github.com/eshomali/tiivoo-2-custom-sdk/releases/latest) · [Automated checks](https://github.com/eshomali/tiivoo-2-custom-sdk/actions)
+
 Build 128 × 128 apps on your computer and display them on a Divoom Tiivoo-2. This independent, community-built project uses temporary frames over Bluetooth LE. The speaker keeps its factory firmware. No jailbreak, developer mode, root access or firmware installation is involved.
 
 ![Tiivoo Studio preview with editable Resources, Music, Radio and Settings tiles](docs/studio.png)
 
-- [Windows Studio setup, controls and privacy](docs/STUDIO.md)
-- [Optional Pico controller and original-switch feasibility](adapter/README.md)
+## Start here
+
+| Goal | First step |
+| --- | --- |
+| Use Studio on Windows | Extract the full Windows ZIP into a writable folder, launch **Tiivoo Studio.exe**, and wait for the one-time dependency download. Click **Show on Tiivoo** when ready. [Studio guide](docs/STUDIO.md) |
+| Create a tile | Try the [focus timer](examples/focus.py) or feed Studio a live PNG from any language. [Developer guide and API](docs/DEVELOPERS.md) |
+| Build a standalone desktop app | Install the SDK below and try a local preview first. The Python wheel is also available on [GitHub Releases](https://github.com/eshomali/tiivoo-2-custom-sdk/releases/latest). |
+| Investigate physical navigation | Read the [hardware limits](adapter/README.md) and [technician worksheet](adapter/Tiivoo-2-switch-check.pdf). The original switch pinout remains unverified. |
+
+**What works without extra hardware** — desktop navigation, temporary custom display frames, the PC monitor, an optional Codex and Claude dashboard, volume-based navigation and a live custom tile. The public build starts offline with agent monitoring disabled. It never needs the factory Scoreboard.
+
+**What still needs hardware validation** — using the actual joystick and Back button. The Pico files are for a separate microcontroller only. Never copy them to the speaker. Original switches would have to be electrically separable. Routing them away from the speaker can prevent native pairing or FM control.
 
 ## Try the SDK
 
@@ -15,10 +27,12 @@ Use Python 3.11 or newer. Run from the repository in PowerShell.
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
 .\.venv\Scripts\python.exe -m tiivoo2 --help
-.\.venv\Scripts\python.exe -m tiivoo2 preview photo.jpg preview.png
+.\.venv\Scripts\python.exe -m tiivoo2 preview docs\focus.png preview.png
 ```
 
-Use any photo you own and a new output name. Preview works with Bluetooth off. For live output, close other display writers and disconnect the Divoom phone app. Enable Bluetooth on the PC. Use USB audio or Bluetooth audio on the speaker. Return to a clock face so the stock menus do not cover your image.
+![Timer demo](docs/focus.png)
+
+You can substitute any photo you own and a new output name. Preview works with Bluetooth off. For live output, close other display writers and disconnect the Divoom phone app. Enable Bluetooth on the PC. Use USB audio or Bluetooth audio on the speaker. Return to a clock face so the stock menus do not cover your image.
 
 ```powershell
 .\.venv\Scripts\python.exe -m tiivoo2 scan

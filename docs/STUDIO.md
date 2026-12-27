@@ -2,6 +2,23 @@
 
 Studio renders an editable 128 × 128 launcher on the computer. It can run minimized. The factory launcher stays on the speaker. The PC must remain awake and connected for updates.
 
+## Windows download
+
+1. Get **Tiivoo-Studio-Windows-x64.zip** from [GitHub Releases](https://github.com/eshomali/tiivoo-2-custom-sdk/releases/latest). The separate GitHub source archive needs a compiler.
+2. Extract the whole ZIP to a writable local folder such as **D:\\Apps**. Use **Tiivoo Studio.exe** inside that folder. The current build is unsigned. Compare its ZIP hash with the release checksums before running. Follow your organization's software policy.
+3. The first start needs Internet access. The bundled [uv tool](https://github.com/astral-sh/uv) prepares CPython 3.13.18 and installs the pinned, hash-checked Windows wheels into the local **.runtime** directory. It requires neither a global Python installation nor a compiler. The first download can take several minutes. Later launches reuse the environment. Reserve 1 GB of writable space.
+4. Once the preview opens, use the connection steps below. Exit before upgrading. Extract each new release into a fresh folder, keeping its runtime separate. If you move an existing installation or setup fails, extract a fresh copy and launch from that folder.
+
+Optional commands from PowerShell inside the extracted folder
+
+~~~powershell
+& '.\Tiivoo Studio.exe' --home
+& '.\Tiivoo Studio.exe' --agents --connect
+& '.\Tiivoo Studio.exe' --adapter --home
+~~~
+
+Choose one command per launch. Close the current instance before starting another. To run the SDK tools inside the ZIP after first launch, use **.runtime\\env\\Scripts\\python.exe** instead of the **.venv** interpreter in the source instructions.
+
 ## Build from source
 
 Use Windows 11 x64, Python 3.13 x64 and Visual Studio Build Tools with Desktop development with C++. Run in PowerShell from the root of the extracted repository.

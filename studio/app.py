@@ -768,11 +768,11 @@ class Studio(QWidget):
         elif event == "turn":
             self.turn(val, monotonic())
         elif event == "ack":
-            good, page, _ = val
+            good, page, received = val
             self.attempts += 1
             if good:
                 self.ok += 1
-                self.last_ack = monotonic()
+                self.last_ack = received
             self.write_log("ack " + page if good else "no reply " + page)
         elif event == "error":
             self.release()

@@ -1,6 +1,7 @@
 """Prepare Windows and Pico downloads after the native builds. No network access."""
 
 import hashlib
+import subprocess
 import sys
 from io import BytesIO
 from pathlib import Path
@@ -25,23 +26,14 @@ def main():
 
         add(".work/Tiivoo Studio.exe", "Tiivoo Studio.exe")
         add(".work/ui-build/tiivoo_ui.dll")
-        for name in [
-            "requirements-studio.txt",
-            "LICENSE",
-            "run_studio.py",
-            "studio/studio.ico",
-            "docs/STUDIO.md",
-            "docs/studio.png",
-            "adapter/README.md",
-            "adapter/Tiivoo-2-switch-check.pdf",
-            "tools/Launcher.cs",
-            "studio/ui.h",
-            "studio/ui.c",
-        ]:
-            add(name)
-        for folder in ["tiivoo2", "studio", "examples", "adapter/pico"]:
-            for path in sorted((ROOT / folder).glob("*.py")):
-                add(path.relative_to(ROOT))
+        tracked = (
+            subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+            .decode()
+            .split("\0")
+        )
+        for name in sorted(tracked):
+            if name and not name.startswith("."):
+                add(name)
         with ZipFile(BytesIO(wheel)) as uv:
             for path, name in [
                 ("data/scripts/uv.exe", "uv.exe"),
