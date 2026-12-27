@@ -6,7 +6,7 @@
 
 ## The first decision costs nothing
 
-Ask Divoom for a connector drawing or photos of the controls for the relevant hardware revision. The [FCC index for exhibit 7354672](https://fccid.io/A8ITIIVOO2/Internal-Photos/Internal-photos-7354672) lists internal photos. The listing alone does not verify switch wiring. The [user manual](https://cdn.shopify.com/s/files/1/0082/4105/3814/files/Tiivoo-2-English-User-Manual.pdf?v=1784095933) describes the controls but does not map the wiring. **Hold off on ordering connectors or an adapter.**
+Start with the [wiring evidence and FCC references](WIRING.md). The Back switch also changes audio sources on a double-click, and the knob handles power. Check for a matching control-board drawing before planning a cable. **Hold off on ordering connectors or an adapter.**
 
 Suggested message to Divoom, unsent
 
