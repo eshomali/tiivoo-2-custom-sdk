@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 766" width="1080" height="766" role="img" aria-labelledby="title description">
+  <title id="title">Tiivoo-2 Key board, unverified switch contact predictions</title>
+  <desc id="description">The knob, Back switch and joystick share the board. In the component view, the inner column from top to bottom may be Up, Left, Down. The outer column may be center click, Right, common. The reverse photograph flips the rows. No ribbon pins are identified.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #f3f8fa; }
+    .title { font-size: 32px; font-weight: 700; }
+    .section { font-size: 24px; font-weight: 600; }
+    .note { font-size: 18px; fill: #bccecf; }
+    .caption { font-size: 16px; font-weight: 700; letter-spacing: 1.3px; fill: #bad3d4; }
+    .signal { font-size: 20px; font-weight: 600; }
+    .measure { font-size: 17px; fill: #c2dada; }
+    .warning { font-size: 17px; fill: #ffc578; font-weight: 600; }
+  </style>
+  <rect width="1080" height="766" fill="#091b24" rx="20"/>
+  <text class="title" x="34" y="51">Tiivoo-2  /  Key board</text>
+  <text class="caption" x="1046" y="48" text-anchor="end">REV1-1   ·   20240410   ·   FCC 7354672 / P. 2</text>
+  <path d="M34 72H1046M34 318H1046" stroke="#31464d"/>
+  <g transform="translate(39 98)">
+    <path d="M8 31h77V5h279V31h78v118l-22 26H30L8 148Z" fill="#135049" stroke="#367671" stroke-width="2"/>
+    <g stroke="#609894" stroke-width="2" fill="#091b24">
+      <circle cx="37" cy="61" r="15"/><circle cx="404" cy="61" r="15"/><circle cx="260" cy="145" r="14"/>
+      <circle cx="101" cy="22" r="8"/><circle cx="345" cy="22" r="8"/>
+    </g>
+    <path d="M129 28h67v17h-67zM225 25h91v18h-91z" fill="#e9dfc5"/>
+    <path d="M127 24h71M223 21h95" stroke="#081a21" stroke-width="9"/>
+    <circle cx="86" cy="107" r="39" fill="#829798" stroke="#c7d6d3" stroke-width="4"/>
+    <circle cx="86" cy="107" r="21" fill="#d0dcd9"/>
+    <path d="M180 97h41v35h-41zM317 81h74v65h-74z" fill="#bac9c6"/>
+    <circle cx="200.5" cy="114" r="12" fill="#091b24"/>
+    <path d="M188 133v14M213 133v14" stroke="#ffc578" stroke-width="7"/>
+    <circle cx="354" cy="113" r="29" fill="#122128" stroke="#77918e" stroke-width="3"/>
+    <circle cx="354" cy="113" r="15" fill="#22383e"/>
+    <path d="M308 82v7m0 25v7m0 18v7m92-64v7m0 25v7m0 18v7" stroke="#66ecd6" stroke-linecap="round" stroke-width="7"/>
+    <g class="caption" text-anchor="middle">
+      <text x="86" y="203">KNOB</text><text x="200" y="203">BACK</text><text x="354" y="203">JOYSTICK</text>
+    </g>
+  </g>
+  <text class="section" x="554" y="131">Six actions on one board</text>
+  <text class="note" x="554" y="168">The orange pair marks the two visible Back feet.</text>
+  <text class="note" x="554" y="198">The six mint marks locate the joystick terminals.</text>
+  <text class="note" x="554" y="228">The sockets sit along the screen edge.</text>
+  <text class="warning" x="554" y="275">No ribbon pins or ground have been verified.</text>
+  <g transform="translate(34 361)">
+    <text class="section" x="0" y="0">01   Component side</text>
+    <text class="note" x="0" y="27">Upper photo  ·  sockets above</text>
+    <rect x="0" y="49" width="492" height="214" rx="14" fill="#103334" stroke="#305255"/>
+    <path d="M148 61H344V251H148Z" fill="#103c3c" stroke="#487272" stroke-dasharray="5 5"/>
+    <path d="M221 68h50m-50 176h50" stroke="#6a9295" stroke-width="5" stroke-linecap="round"/>
+    <g>
+      <circle cx="128" cy="78" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="103" y="85" style="fill:#66ecd6" text-anchor="end">Up?</text>
+      <circle cx="128" cy="162" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="103" y="169" style="fill:#66ecd6" text-anchor="end">Left?</text>
+      <circle cx="128" cy="234" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="103" y="241" style="fill:#66ecd6" text-anchor="end">Down?</text>
+      <circle cx="364" cy="78" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="389" y="85" style="fill:#66ecd6" text-anchor="start">Click?</text>
+      <circle cx="364" cy="162" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="389" y="169" style="fill:#66ecd6" text-anchor="start">Right?</text>
+      <circle cx="364" cy="234" r="10" fill="#132c35" stroke="#ffc578" stroke-width="4"/>
+      <text class="signal" x="389" y="241" style="fill:#ffc578" text-anchor="start">Common?</text>
+    </g>
+    <g text-anchor="middle">
+      <path stroke="#7ea7aa" stroke-width="2" fill="none" d="M203 78h-10v156h10M193 162h10"/>
+      <text class="measure" x="255" y="126">3.7 mm</text>
+      <text class="measure" x="255" y="204">2.8 mm</text>
+      <text class="caption" x="128" y="289">INNER</text>
+      <text class="caption" x="364" y="289">OUTER</text>
+    </g>
+  </g>
+  <g transform="translate(554 361)">
+    <text class="section" x="0" y="0">02   Solder side</text>
+    <text class="note" x="0" y="27">Lower photo as printed  ·  sockets below</text>
+    <rect x="0" y="49" width="492" height="214" rx="14" fill="#103334" stroke="#305255"/>
+    <path d="M148 61H344V251H148Z" fill="#103c3c" stroke="#487272" stroke-dasharray="5 5"/>
+    <path d="M221 68h50m-50 176h50" stroke="#6a9295" stroke-width="5" stroke-linecap="round"/>
+    <g>
+      <circle cx="128" cy="234" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="103" y="241" style="fill:#66ecd6" text-anchor="end">Up?</text>
+      <circle cx="128" cy="150" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="103" y="157" style="fill:#66ecd6" text-anchor="end">Left?</text>
+      <circle cx="128" cy="78" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="103" y="85" style="fill:#66ecd6" text-anchor="end">Down?</text>
+      <circle cx="364" cy="234" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="389" y="241" style="fill:#66ecd6" text-anchor="start">Click?</text>
+      <circle cx="364" cy="150" r="10" fill="#132c35" stroke="#66ecd6" stroke-width="4"/>
+      <text class="signal" x="389" y="157" style="fill:#66ecd6" text-anchor="start">Right?</text>
+      <circle cx="364" cy="78" r="10" fill="#132c35" stroke="#ffc578" stroke-width="4"/>
+      <text class="signal" x="389" y="85" style="fill:#ffc578" text-anchor="start">Common?</text>
+    </g>
+    <g text-anchor="middle">
+      <path stroke="#7ea7aa" stroke-width="2" fill="none" d="M203 78h-10v156h10M193 150h10"/>
+      <text class="measure" x="255" y="120">2.8 mm</text>
+      <text class="measure" x="255" y="198">3.7 mm</text>
+      <text class="caption" x="128" y="289">INNER</text>
+      <text class="caption" x="364" y="289">OUTER</text>
+    </g>
+  </g>
+  <rect x="34" y="674" width="1012" height="70" rx="11" fill="#382f25"/>
+  <text class="warning" x="54" y="701">HYPOTHESIS ONLY   /   Each joystick press may connect its terminal to Common. Do not wire.</text>
+  <text class="note" x="54" y="728">Spacing comes from comparison drawings. Switch identity, polarity and cable assignments are unknown.</text>
+</svg>

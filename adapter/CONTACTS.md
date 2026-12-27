@@ -2,6 +2,8 @@
 
 **For comparison with a drawing or a spare board only. No electrical measurements yet.** This page predicts which two terminals a press could join at the physical switch. It assigns **zero pins** on either ribbon. Keep the daily-use speaker closed. Never connect USB, a meter or Pico pins to the installed board based on these predictions.
 
+![Candidate joystick terminals and Back switch as seen in the two FCC photographs. All functions await electrical confirmation.](key-board.svg)
+
 ## Match the view first
 
 Use [page 2 of the Tiivoo-2 internal photos](https://fccid.io/m/87f193bd66855d6cc7925f681a03c7569dbcc541f6439afdc591d9447a387912.pdf#page=2). The pictured board is marked `Key`, `REV1-1`, `DATE 20240410`. View the component side with the two ribbon sockets above the controls. Looking from the front, the knob is left and the joystick is right.
@@ -22,7 +24,7 @@ The common candidate for all five joystick events is **outer bottom**. Common me
 | Left | Outer bottom and inner middle | F4 after rotation |
 | Right | Outer bottom and outer middle | F2 after rotation |
 | Center click | Outer bottom and outer top | F5, axial press |
-| Back | B-left and B-right | Two exposed feet of the separate tactile switch. Lower confidence. |
+| Back | B-left and B-right | Two exposed feet of the separate tactile switch. The far pair is hidden. |
 
 No photo shows whether Back shares the joystick common, which terminals reach a ribbon directly or whether the electronics combine presses onto a single signal. A correct switch-level prediction would still leave those questions open.
 
@@ -32,6 +34,10 @@ The distinctive clue is the **unequal spacing**. The switch in the [Leye LY-A07-
 
 In the drawings the short gap is at the top. In the Tiivoo **front view** it appears at the bottom. Rotating the reference switch 180° places its shared terminal at outer bottom and reverses both axes. This assumes the pictured part follows the same contact logic. A compatible footprint can have different wiring.
 
+### Back button comparison
+
+The middle switch in the front photograph appears about **4.5 mm wide**, with approximately **3 mm** between the two visible feet. The [Xyeconn TS010 series drawing](https://atta.szlcsc.com/upload/public/pdf/source/20240318/9B580A908D4CF2A418F15BE469F34917.pdf#page=1) shows a comparable four-foot tactile switch. On that switch, the two feet projecting toward the viewer would be separate at rest and joined on a press. Each would also have a duplicate on the far side. This predicts a useful pair to check on a spare. The photograph cannot confirm the exact part or the hidden connections.
+
 ### Photo measurements
 
 These estimates are useful for comparing drawings only. The photos are oblique and the rear view rests at a different angle. Zooming the PDF cannot recover hidden traces.
@@ -39,6 +45,8 @@ These estimates are useful for comparing drawings only. The photos are oblique a
 1. Match the holes, edge notches and corners of the bare board across the upper and lower photos on page 2. Use these landmarks to project the rear positions into the front view. Avoid raised shafts and caps as reference points.
 2. Use the two rulers in the upper photo to estimate millimeters on the board plane. The projected separation of the three pairs of opposite terminals is about **10.3–10.6 mm**. The two short intervals measure about **2.7–2.9 mm** and the long ones about **3.6–3.7 mm**. These ranges describe variation in the image measurements, not manufacturing tolerances.
 3. Cross-check without a ruler. In the lower photo as printed, the middle joint sits about **42%** of the way down the inner column and **45%** down the outer column. The reference short interval takes up **43%** of the span. The visible inner row on the component face has the longer interval above the middle joint, consistent with the flip.
+
+The [measurement notes](MEASUREMENTS.md) give the landmark coordinates, scale and orientation checks. They can be reviewed without a speaker.
 
 ## What would confirm or reject it
 
