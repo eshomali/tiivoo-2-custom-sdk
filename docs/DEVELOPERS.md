@@ -102,6 +102,8 @@ asyncio.run(main())
 - The examined unit had one USB configuration, storage, audio interfaces and a Consumer Control HID interface. Windows exposed media controls. Tests did not yield distinct joystick or Back events on the custom screen. The [Pico protocol and inspection worksheet](../adapter/README.md) describe a separate, electrically unverified option. Stock menus, Bluetooth pairing and radio remain factory functions.
 - No model-specific operating system, firmware installation, persistent writes, firmware recovery, raw command console or lock bypass is provided. This project is independent of Divoom. Treat compatibility with other regional variants and firmware revisions as unknown.
 
+See the [physical input investigation](PHYSICAL-INPUT.md) for a timed USB report trace that runs beside an existing Bluetooth display writer.
+
 ## Native switch input
 
 The [C11 sample](../examples/switches.c) exercises all six proposed closures with the real [launcher](../studio/ui.c), an updated CPU value and a return to Home. It has no USB, Python or speaker dependency. Build it from the repository root in a Visual Studio developer shell. Use a separate output folder to keep the object files out of the checkout root.

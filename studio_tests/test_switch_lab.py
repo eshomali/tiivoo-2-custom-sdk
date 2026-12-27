@@ -119,6 +119,28 @@ class NativeContacts(unittest.TestCase):
 
 
 class USBMonitor(unittest.TestCase):
+    def test_live_trace_preserves_edges_and_rejects_different_report_ids(self):
+        received = []
+        monitor = usb.MediaMonitor(seconds=5, on_report=received.append)
+        device = Mock()
+        device.read.side_effect = [
+            [],
+            [32, 0],
+            [0, 0],
+            [0, 16, 0],
+            [0, 0, 0],
+            [7, 32, 0],
+        ]
+        monitor.observe(device)
+        self.assertEqual(received, [usb.PREVIOUS, bytes(2), usb.NEXT, bytes(2)])
+        self.assertEqual(monitor.latest.reports, 4)
+        self.assertEqual(monitor.latest.status, "Unexpected report size")
+        self.assertEqual(monitor.latest.last_nonzero, usb.NEXT)
+        device.write.assert_not_called()
+        for value in (0, 901):
+            with self.assertRaises(ValueError):
+                usb.MediaMonitor(seconds=value)
+
     def test_only_one_matching_media_collection(self):
         target = {
             "vendor_id": usb.VID,
