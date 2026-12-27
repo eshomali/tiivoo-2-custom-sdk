@@ -21,8 +21,7 @@ import numpy as np
 def project(src, dst, positions):
     rows, values = [], []
     for (x, y), (u, v) in zip(src, dst, strict=True):
-        rows += [[x, y, 1, 0, 0, 0, -x*u, -y*u],
-                 [0, 0, 0, x, y, 1, -x*v, -y*v]]
+        rows += [[x, y, 1, 0, 0, 0, -x * u, -y * u], [0, 0, 0, x, y, 1, -x * v, -y * v]]
         values += [u, v]
     weights = np.linalg.lstsq(rows, values, rcond=None)[0]
     matrix = np.append(weights, 1).reshape(3, 3)
@@ -30,25 +29,64 @@ def project(src, dst, positions):
     return points[:, :2] / points[:, 2:]
 
 
-rear = [[1153,494],[758,108],[777,457],[294,745],[979,705],[731,182],[191,525],
-        [1214,365],[367,98],[94,446],[61,704],[1250,644],[160,109],[1090,60]]
-front = [[1124,325],[831,597],[815,351],[405,182],[949,197],[798,541],[307,317],
-         [1187,402],[478,615],[225,377],[207,207],[1176,233],[298,616],[1128,634]]
-scale = [[160,641],[357,642],[552,643],[746,644],[937,645],[1127,646],
-         [172,480],[184,333],[196,197],[208,72]]
-mm = [[x,0] for x in range(0,51,10)] + [[0,y] for y in range(10,41,10)]
+# Corresponding positions in each local view, rear first.
+matches = [
+    ((1153, 494), (1124, 325)),
+    ((758, 108), (831, 597)),
+    ((777, 457), (815, 351)),
+    ((294, 745), (405, 182)),
+    ((979, 705), (949, 197)),
+    ((731, 182), (798, 541)),
+    ((191, 525), (307, 317)),
+    ((1214, 365), (1187, 402)),
+    ((367, 98), (478, 615)),
+    ((94, 446), (225, 377)),
+    ((61, 704), (207, 207)),
+    ((1250, 644), (1176, 233)),
+    ((160, 109), (298, 616)),
+    ((1090, 60), (1128, 634)),
+]
+rear, front = zip(*matches, strict=True)
+scale = [
+    [160, 641],
+    [357, 642],
+    [552, 643],
+    [746, 644],
+    [937, 645],
+    [1127, 646],
+    [172, 480],
+    [184, 333],
+    [196, 197],
+    [208, 72],
+]
+mm = [[x, 0] for x in range(0, 51, 10)] + [[0, y] for y in range(10, 41, 10)]
 # Rear photo as printed. First inner, then outer. Top to bottom in each.
-joints = [[890,203],[890,261],[895,340],[1107,185],[1111,248],[1117,325]]
+joints = [[890, 203], [890, 261], [895, 340], [1107, 185], [1111, 248], [1117, 325]]
 p = project(scale, mm, project(rear, front, joints))
 for label, pairs in [
-    ("Across", [(0,3), (1,4), (2,5)]),
-    ("Short", [(0,1), (3,4)]),
-    ("Long", [(1,2), (4,5)]),
+    ("Across", [(0, 3), (1, 4), (2, 5)]),
+    ("Short", [(0, 1), (3, 4)]),
+    ("Long", [(1, 2), (4, 5)]),
 ]:
     print(label, [float(round(np.linalg.norm(p[i] - p[j]), 1)) for i, j in pairs])
 # Back switch body edges and center of the two visible feet, from front.
-b = project(scale, mm, [[592,440],[674,440],[603,511],[659,511]])
-print("Back", [float(round(np.linalg.norm(b[i] - b[i+1]), 1)) for i in (0,2)])
+b = project(scale, mm, [[592, 440], [674, 440], [603, 511], [659, 511]])
+print("Back", [float(round(np.linalg.norm(b[i] - b[i + 1]), 1)) for i in (0, 2)])
+
+
+# Check whether a single picked point controls the orientation.
+def omit(points, i):
+    return points[:i] + points[i + 1 :]
+
+
+for i in range(len(matches)):
+    q = project(omit(rear, i), omit(front, i), joints)
+    for j in range(len(scale)):
+        r = project(omit(scale, j), omit(mm, j), q)
+        for k in (0, 3):
+            short, long = np.linalg.norm(np.diff(r[k : k + 3], axis=0), axis=1)
+            assert short < long, (i, j, k)
+print("Orientation checks", len(matches) * len(scale))
 ```
 
 Expected estimates in millimeters
@@ -58,6 +96,7 @@ Across [10.3, 10.5, 10.5]
 Short [2.7, 2.9]
 Long [3.7, 3.6]
 Back [4.5, 3.0]
+Orientation checks 140
 ```
 
-The board and the surface of the ruler are at slightly different heights. The estimated landmarks, perspective, solder shape and source resolution limit precision. These figures cannot select between closely related switches, validate electrical connections or define a manufacturing footprint.
+Omitting each combination of one board landmark and one ruler point left the shorter interval on the same side in both columns for all 140 fits. All fits depend on the same two photographs and six joint positions. The board and ruler sit at slightly different heights. The estimated landmarks, perspective, solder shape and source resolution limit precision. These figures cannot select between closely related switches, validate electrical connections or define a manufacturing footprint.
